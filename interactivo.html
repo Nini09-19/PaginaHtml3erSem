@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahorcado: Filosofía de la Eternidad y Mortalidad</title>
+        <link rel="icon" href="v.ico" type="image/x-icon">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #b2f7a1; /* Fondo verde pistacho */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .word-display {
+            text-align: center;
+            font-size: 30px;
+            margin: 20px;
+        }
+
+        .letter-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px;
+        }
+
+        .letter-button {
+            font-size: 18px;
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            background-color: #007BFF;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .letter-button:hover {
+            background-color: #0056b3;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 20px;
+            margin: 20px;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .restart-button, .menu-button, .video-button, .help-button {
+            display: block;
+            margin: 10px;
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .restart-button:hover, .menu-button:hover, .video-button:hover, .help-button:hover {
+            background-color: #218838;
+        }
+
+        .hangman {
+            text-align: center;
+            margin: 20px;
+        }
+
+        .hangman img {
+            width: 200px; /* Ajusta el tamaño de la imagen */
+            height: auto;
+            border-radius: 20px;
+        }
+
+        .description {
+            text-align: center;
+            font-size: 18px;
+            color: #333;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Ahorcado:Eternidad y Mortalidad</h1>
+
+    <div class="hangman" id="hangman">
+        <!-- Aquí se mostrará la imagen del ahorcado -->
+        <img src="images/ahorcado0.png" id="hangman-image" alt="Ahorcado">
+    </div>
+
+    <div class="word-display" id="word-display">
+        <!-- Aquí se mostrará la palabra oculta -->
+    </div>
+
+    <div class="description" id="description">
+        <!-- Aquí se mostrará la descripción de la palabra -->
+    </div>
+
+    <div class="letter-buttons" id="letter-buttons">
+        <!-- Aquí se mostrarán los botones de letras -->
+    </div>
+
+    <div class="message" id="message">
+        <!-- Mensajes de victoria o derrota -->
+    </div>
+ <audio controls>
+        <source src="ete.mp3" type="audio/mp3">
+        Tu navegador no soporta la etiqueta de audio.
+    </audio>
+    <!-- Contenedor de los botones centrados en una fila -->
+    <div class="buttons-container">
+        <button class="restart-button" onclick="startGame()">Reiniciar Juego</button>
+        <button class="menu-button" onclick="goToMenu()">Ir al Menú</button>
+        <button class="video-button" onclick="goToVideo()">Ver Video</button>
+        <button class="help-button" onclick="giveHint()">Ayuda</button>
+    </div>
+
+    <script>
+        const wordsWithDescriptions = {
+            "ETERNIDAD": "Estado que trasciende el tiempo y es eterno, sin principio ni fin.",
+            "MORTALIDAD": "La condición humana que define nuestra existencia limitada, inevitablemente marcada por la muerte.",
+            "TRANSCENDENCIA": "La capacidad de superar los límites de la experiencia humana común, alcanzando algo más allá de lo físico o terrenal.",
+            "INMORTALIDAD": "La idea de no morir nunca, o vivir para siempre, un estado que trasciende la muerte.",
+            "HUMANIDAD": "La condición de ser humano, incluyendo nuestras capacidades y limitaciones inherentes.",
+            "HUMANO": "Ser que tiene capacidad racional y social, único por su conciencia de sí mismo.",
+            "FILOLOGIA": "Estudio de los textos antiguos y su significado dentro de la cultura humana.",
+            "FILOFOFIA": "Reflexión crítica sobre la existencia humana, el conocimiento, la moral, la mente y el lenguaje.",
+            "HISTORIA": "La ciencia que estudia los hechos del pasado de la humanidad.",
+            "HUMANISMO": "Corriente cultural que pone énfasis en el ser humano y sus capacidades intelectuales y creativas.",
+            "ARISTOTELES": "Filósofo griego cuya obra ha influido profundamente en la filosofía occidental.",
+            "HUMILDAD": "Virtud que se refiere al reconocimiento de las propias limitaciones y debilidades.",
+            "ARRENDAMIENTO": "Contrato por el cual se cede el uso de una propiedad por un tiempo determinado."
+        };
+
+        let selectedWord;
+        let guessedLetters;
+        let wrongAttempts;
+        let wordDisplay;
+
+        // Función para iniciar el juego
+        function startGame() {
+            wrongAttempts = 0;
+            guessedLetters = [];
+            const wordKeys = Object.keys(wordsWithDescriptions);
+            selectedWord = wordKeys[Math.floor(Math.random() * wordKeys.length)];
+            wordDisplay = selectedWord.split('').map(letter => '_').join(' ');
+            document.getElementById('word-display').innerText = wordDisplay;
+            document.getElementById('message').innerText = '';
+            document.getElementById('hangman-image').src = "images/ahorcado0.png"; // Mostrar imagen inicial
+            createLetterButtons();
+            showDescription(selectedWord); // Mostrar la descripción de la palabra
+        }
+
+        // Función para mostrar la descripción de la palabra
+        function showDescription(word) {
+            const description = wordsWithDescriptions[word];
+            document.getElementById('description').innerText = `Descripción: ${description}`;
+        }
+
+        // Función para crear los botones de letras
+        function createLetterButtons() {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+            const buttonContainer = document.getElementById('letter-buttons');
+            buttonContainer.innerHTML = ''; // Limpiar botones anteriores
+
+            letters.forEach(letter => {
+                const button = document.createElement('button');
+                button.innerText = letter;
+                button.classList.add('letter-button');
+                button.onclick = () => handleGuess(letter);
+                buttonContainer.appendChild(button);
+            });
+        }
+
+        // Función para manejar una letra seleccionada
+        function handleGuess(letter) {
+            if (guessedLetters.includes(letter)) {
+                return; // Evitar adivinar la misma letra más de una vez
+            }
+            guessedLetters.push(letter);
+
+            // Si la letra está en la palabra
+            if (selectedWord.includes(letter)) {
+                updateWordDisplay(letter);
+            } else {
+                wrongAttempts++;
+                updateHangman();
+            }
+
+            // Comprobar si el juego ha terminado
+            checkGameStatus();
+        }
+
+        // Función para actualizar la visualización de la palabra
+        function updateWordDisplay(letter) {
+            let newWordDisplay = '';
+            for (let i = 0; i < selectedWord.length; i++) {
+                if (guessedLetters.includes(selectedWord[i])) {
+                    newWordDisplay += selectedWord[i] + ' ';
+                } else {
+                    newWordDisplay += '_ ';
+                }
+            }
+            wordDisplay = newWordDisplay.trim();
+            document.getElementById('word-display').innerText = wordDisplay;
+        }
+
+        // Función para actualizar la imagen del ahorcado
+        function updateHangman() {
+            const hangmanImages = [
+                "images/ahorcado0.png",  // 0 intentos fallidos (completo)
+                "images/ahorcado1.png",  // 1 intento fallido
+                "images/ahorcado2.png",  // 2 intentos fallidos
+                "images/ahorcado3.png",  // 3 intentos fallidos
+                "images/ahorcado4.png",  // 4 intentos fallidos
+                "images/ahorcado5.png",  // 5 intentos fallidos
+            ];
+            document.getElementById('hangman-image').src = hangmanImages[wrongAttempts];
+        }
+
+        // Función para comprobar el estado del juego
+        function checkGameStatus() {
+            if (wrongAttempts >= 5) {
+                document.getElementById('message').innerText = `¡Perdiste! La palabra era: ${selectedWord}`;
+                document.getElementById('letter-buttons').innerHTML = ''; // Desactivar botones
+            } else if (!wordDisplay.includes('_')) {
+                document.getElementById('message').innerText = '¡Felicidades, has adivinado la palabra!';
+            }
+        }
+
+        // Función para redirigir al menú
+        function goToMenu() {
+            window.location.href = 'index.html'; // Cambia 'menu.html' por la URL del menú
+        }
+
+        // Función para redirigir al video
+        function goToVideo() {
+            window.location.href = 'video1.html'; // Cambia esta URL por la del video
+        }
+
+        // Función de ayuda que revela una letra aleatoria no adivinada
+        function giveHint() {
+            const remainingLetters = selectedWord.split('').filter(letter => !guessedLetters.includes(letter));
+            if (remainingLetters.length > 0) {
+                const randomLetter = remainingLetters[Math.floor(Math.random() * remainingLetters.length)];
+                guessedLetters.push(randomLetter);
+                updateWordDisplay(randomLetter);
+            }
+        }
+
+        // Iniciar el juego cuando se carga la página
+        startGame();
+    </script>
+
+</body>
+</html>

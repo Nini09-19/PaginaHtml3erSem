@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Eternidad y mortalidad</title>
+    <link rel="icon" href="v.ico" type="image/x-icon">
+
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* Fondo verde pistacho */
+        body {
+            background-color: #93F9A8;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Estilos para el botón glitch */
+        .btn-glitch-fill {
+            display: inline-block;
+            font-family: "VT323", monospace;
+            border: 1px solid rgb(0, 0, 0);
+            color: rgb(0, 0, 0);
+            padding: 10px 13px;
+            min-width: 175px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-glitch-fill:hover {
+            background-color: rgb(21, 255, 0);
+            color: #000;
+            border: 1px solid rgb(7, 194, 32);
+            animation: glitch 0.2s;
+        }
+
+        @keyframes glitch {
+            25% {
+                background-color: rgb(0, 255, 76);
+                transform: translateX(-10px);
+                letter-spacing: 2px;
+            }
+            50% {
+                transform: translateX(10px);
+            }
+            75% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        /* Estilos básicos para el video */
+        .video-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        video {
+            width: 100%;
+            max-width: 640px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Centrar el contenido de la página */
+        center {
+            display: block;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor del video -->
+    <div class="video-container">
+        <video controls>
+            <source src="ete.mp4" type="video/mp4">
+            Tu navegador no soporta el elemento de video.
+        </video>
+    </div>
+
+    <!-- Contenedor del botón -->
+    <center>
+        <div class="radio-container">
+            <a class="btn-glitch-fill" href="index.html">
+                <span class="text">VOLVER A MENU</span>
+            </a>
+        </div>
+    </center>
+    
+</body>
+</html>
